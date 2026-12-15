@@ -18,6 +18,12 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- dev-env deploys this directory with rm+copy, which would delete a lockfile kept
+-- in stdpath("config"). Write it straight into the repo so it survives and is tracked.
+local repo_lockfile = vim.env.HOME .. "/codebase/personal/dev-env/env/.config/nvim/lazy-lock.json"
+local lockfile = vim.fn.isdirectory(vim.fs.dirname(repo_lockfile)) == 1 and repo_lockfile
+  or vim.fn.stdpath("config") .. "/lazy-lock.json"
+
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
@@ -29,4 +35,5 @@ require("lazy").setup({
   install = { colorscheme = { "habamax" } },
   -- automatically check for plugin updates
   checker = { enabled = true },
+  lockfile = lockfile,
 })
