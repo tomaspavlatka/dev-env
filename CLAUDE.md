@@ -90,7 +90,7 @@ Entry point: `env/.config/nvim/init.lua` → `lua/tomaspavlatka/init.lua`
 - `set.lua` — Vim options (relative numbers, 2-space tabs default, 120 col). Per-project indent comes from `.editorconfig`, which Neovim reads natively
 - `remap.lua` — Key mappings (leader = Space)
 - `lsp.lua` — LSP keybinds using native `vim.lsp.enable()` (not nvim-lspconfig); servers: ts_ls, pyright, eslint (configured in `plugins/mason.lua`; eslint's settings are hand-written, modelled on nvim-lspconfig, and `experimental.useFlatConfig` must stay unset or ESLint 10 fails with "doesn't export a FlatESLint class")
-- `plugins/` — One file per plugin (telescope, harpoon, oil, treesitter, mason, blink, conform, trouble, fugitive, cloak, colors, markdown-preview, octo)
+- `plugins/` — One file per plugin (telescope, harpoon, oil, treesitter, mason, blink, conform, trouble, fugitive, cloak, colors, markdown-preview)
 
 ## Conventions
 
