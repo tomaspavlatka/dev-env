@@ -59,7 +59,7 @@ There are no build, test, or lint commands.
 - `.p10k.zsh` — Powerlevel10k prompt theme config
 - `.mbsyncrc` — Email sync (isync/mbsync) config
 - `.config/nvim/` — Neovim config (lazy.nvim plugin manager, Nord theme)
-- `intelephense/` — PHP LSP (Intelephense) license key directory
+- `intelephense/` — PHP LSP (Intelephense) license key directory. `licence.txt` is gitignored because the repo is public; never commit it
 - `.claude/CLAUDE.md` — User-level Claude Code memory, applied on top of every project's `CLAUDE.md`
 - `.claude/skills/` — Claude Code skills (`pr-log` — logs a GitHub PR into the Obsidian work journal; `gpsh` — commits all changes and pushes)
 

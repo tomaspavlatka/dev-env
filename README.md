@@ -187,7 +187,8 @@ These are still manual — `dev-env` only deploys `env/.config/*` and
 - **GitHub CLI login** — run `gh auth login`. `.gitconfig`'s credential helper
   needs it, and `run/forto-cli.sh` skips itself until it is done (its tap is
   private), so re-run `./dev-run forto-cli --real` afterwards.
-- **Intelephense licence** — `env/intelephense/licence.txt` is not deployed:
+- **Intelephense licence** — `env/intelephense/licence.txt` is gitignored (the
+  repo is public), so put the key there by hand first. It is not deployed:
   ```bash
   mkdir -p ~/intelephense && cp env/intelephense/licence.txt ~/intelephense/
   ```
