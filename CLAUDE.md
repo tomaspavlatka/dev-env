@@ -81,6 +81,7 @@ shellcheck dev-env dev-run dev-remove dev-detox dev-remember run/*.sh
     if `brew list --formula` shows yarn again.
 
   - Exception: `oh-my-zsh.sh` uses no Homebrew. It runs the official Oh My Zsh installer with `KEEP_ZSHRC=yes RUNZSH=no CHSH=no` (so the live `~/.zshrc` from `dev-env` survives), or `$ZSH/tools/upgrade.sh` when it is already there, then clones or `git pull --ff-only`s Powerlevel10k and the three custom plugins `env/.zshrc` loads into `$ZSH_CUSTOM`. `dev-remove oh-my-zsh` will not work.
+  - Exception: `gitleaks.sh` also runs `git config core.hooksPath .githooks` for this repo only (never global — that would replace the husky hooks in work repos). The tracked `.githooks/pre-commit` runs `gitleaks git --pre-commit --staged` and blocks commits with secrets. `.gitleaks.toml` adds a path rule for `env/intelephense/`, because a bare licence key matches no default rule. `.gitleaksignore` lists revoked findings by fingerprint so `gitleaks git .` reports only new leaks.
   - Exception: `forto-cli.sh` first runs `brew tap freight-hub/internal`, a private repo. Git fetches it through `gh auth git-credential` (set in `gitconfig/.gitconfig`), so the script guards on `command -v gh` and `gh auth status`, like `gh-extensions.sh`.
 
 ## Neovim Config Structure

@@ -1,0 +1,10 @@
+#!/bin/sh
+
+# Blocks a commit when the staged changes contain a secret. The repo is public.
+# Rules: .gitleaks.toml. Known, revoked findings: .gitleaksignore.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed. Run ./dev-run gitleaks --real." >&2
+  exit 1
+fi
+
+exec gitleaks git --pre-commit --staged --redact --no-banner .

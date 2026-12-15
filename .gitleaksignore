@@ -1,0 +1,3 @@
+# Old npm token from a previous employer, committed in the init commit and removed
+# in c136e77. Already revoked; listed so full-history scans report only new leaks.
+910a3d660b02d9dd310f0a84c224ec1a6bbd06ab:env/.zshrc:npm-access-token:17

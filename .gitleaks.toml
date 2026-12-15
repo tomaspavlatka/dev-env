@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+# The licence is a bare key in a .txt file, which no default rule matches.
+# A rule with only a path flags any file under it.
+[[rules]]
+id = "intelephense-licence"
+description = "Intelephense licence key (env/intelephense/ is gitignored)"
+path = '''^env/intelephense/'''
