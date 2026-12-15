@@ -1,5 +1,6 @@
-[core]
-    sshCommand = "ssh -i ~/.ssh/id_ed25519_work -o IdentitiesOnly=yes"
 [user]
-    email = tomas.pavlatka@forto.com
-    name = Tomas Pavlatka
+	email = tomas.pavlatka@forto.com
+	name = Tomas Moya Pavlatka
+[core]
+  sshCommand = "ssh -i ~/.ssh/id_ed25519_forto -o IdentitiesOnly=yes"
+

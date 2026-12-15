@@ -1,13 +1,17 @@
 [user]
-  name = Tomas Pavlatka
-  email = tomas@pavlatka.cz
-[push]
-	autoSetupRemote = true
+	email = tomas@pavlatka.cz
+	name = Tomas Moya Pavlatka
+[push] 
+  autoSetupRemote = true
+[core]
+  sshCommand = "ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes"
+[includeIf "gitdir:~/codebase/forto/"]
+  path = ~/.gitconfig-forto
+[pull]
+	rebase = false
 [credential "https://github.com"]
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
-[includeIf "gitdir:~/codebase/forto/"]
-    path = ~/.gitconfig-work
