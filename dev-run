@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-script_dir=" $( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd)"
+script_dir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd)"
 
 grep=""
 real_run="0"
@@ -23,12 +23,11 @@ log() {
   fi
 }
 
-log "RUN: env: $env -- grep: $grep -- script_dir: $script_dir"
+log "RUN: grep: $grep -- script_dir: $script_dir"
 
-run_dirs=`find $script_dir/run -mindepth 1 -maxdepth 1 -perm +111`
-
-for s in $run_dirs; do
-  if basename $s | grep -vq "$grep"; then
+# sort: find returns directory order, which differs between machines.
+find "$script_dir/run" -mindepth 1 -maxdepth 1 -perm +111 | sort | while IFS= read -r s; do
+  if basename "$s" | grep -vq "$grep"; then
     log "grep \"$grep\" filtered out $s"
     continue
   fi
@@ -36,6 +35,8 @@ for s in $run_dirs; do
   log "running script: $s"
 
  if [[ $real_run == "1" ]]; then
-    $s
+    # </dev/null: the loop reads the script list from stdin, and a script that
+    # reads stdin (brew, an installer) would otherwise swallow the rest of it.
+    "$s" < /dev/null
   fi
 done

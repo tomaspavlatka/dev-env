@@ -132,6 +132,8 @@ else
     fi
 fi
 
+# String compare on purpose: keys are fixed-width YYYYMMDD.
+# shellcheck disable=SC2071
 if [[ "$from_key" > "$to_key" ]]; then
     echo "empty range: $label starts after it ends"
     exit 1
@@ -174,8 +176,8 @@ for note in "$DAILY_DIR"/*.md; do
 done
 
 log "MEMORIES: $label"
-log "  source: ${DAILY_DIR#$VAULT/} (${#notes[@]} notes)"
-log "  target: ${target#$VAULT/}"
+log "  source: ${DAILY_DIR#"$VAULT"/} (${#notes[@]} notes)"
+log "  target: ${target#"$VAULT"/}"
 
 body_file="$(mktemp -t dev-remember)"
 page="$(mktemp -t dev-remember-page)"
@@ -191,8 +193,9 @@ for note in "${notes[@]}"; do
     key="$(basename "$note")"
     key="${key:0:8}"
 
-    [[ "$key" < "$from_key" ]] && continue
-    [[ "$key" > "$to_key" ]] && continue
+    # String compare on purpose: keys are fixed-width YYYYMMDD.
+    # shellcheck disable=SC2071
+    [[ "$key" < "$from_key" || "$key" > "$to_key" ]] && continue
 
     body="$(awk "$EXTRACT" "$note")"
     if [[ -z "$body" ]]; then
@@ -240,7 +243,7 @@ fi
     cat "$body_file"
 } > "$page"
 
-log "DONE: $days day(s), $images image(s) -> ${target#$VAULT/}"
+log "DONE: $days day(s), $images image(s) -> ${target#"$VAULT"/}"
 
 if [[ $real_run != "1" ]]; then
     echo "Nothing was touched. Re-run with --real to do it."

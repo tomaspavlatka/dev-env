@@ -24,7 +24,7 @@ real_run="0"
 only=""
 stamp="$(date +%Y%m%d)"
 # LC_ALL=C so the name stays English regardless of system locale.
-weekday="$(LC_ALL=C date +%A | tr 'A-Z' 'a-z')"
+weekday="$(LC_ALL=C date +%A | tr '[:upper:]' '[:lower:]')"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -49,6 +49,8 @@ log() {
 keep_match() {
     local name="$1" pat
     for pat in "${KEEP[@]}"; do
+        # Unquoted $pat on purpose: KEEP entries are globs.
+        # shellcheck disable=SC2053
         [[ -n "$pat" && "$name" == $pat ]] && return 0
     done
     return 1
@@ -70,7 +72,7 @@ APPLESCRIPT
 if [[ -n "$only" ]]; then
     matched=""
     for t in "${TARGETS[@]}"; do
-        if [[ "$(echo "$t" | tr 'A-Z' 'a-z')" == "$(echo "$only" | tr 'A-Z' 'a-z')" ]]; then
+        if [[ "$(echo "$t" | tr '[:upper:]' '[:lower:]')" == "$(echo "$only" | tr '[:upper:]' '[:lower:]')" ]]; then
             matched="$t"
         fi
     done
@@ -108,7 +110,7 @@ for t in "${TARGETS[@]}"; do
     fi
 
     # One dated folder per source, so the Trash says where the pile came from.
-    slug="$(echo "$t" | tr 'A-Z' 'a-z')-$weekday-$stamp"
+    slug="$(echo "$t" | tr '[:upper:]' '[:lower:]')-$weekday-$stamp"
     stage_name="$slug"
     n=2
     while [[ -e "$dir/$stage_name" ]]; do
