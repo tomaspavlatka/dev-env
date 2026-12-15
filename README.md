@@ -190,9 +190,6 @@ files in `gitconfig/`.
   (needs network + git). markdown-preview runs `yarn install` at build time, and
   the only yarn on this machine is corepack's shim inside an nvm node — so
   `nvm install --lts` and `./dev-run corepack --real` have to come first.
-- **pyright** — configured in `lua/tomaspavlatka/plugins/mason.lua` but never
-  installed by anything. Run `:MasonInstall pyright` in Neovim (needs Python).
-  The TypeScript server is covered by `run/typescript.sh`.
 - **macOS privacy approvals** — Karabiner-Elements needs Input Monitoring and
   its driver extension approved; MonitorControl needs Accessibility.
 
