@@ -29,11 +29,9 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 # 5. External Tool Integrations (Google Cloud SDK)
-if [ -f "$HOME/codebase/google-cloud-sdk/path.zsh.inc" ]; then
-  source "$HOME/codebase/google-cloud-sdk/path.zsh.inc"
-fi
-if [ -f "$HOME/codebase/google-cloud-sdk/completion.zsh.inc" ]; then
-  source "$HOME/codebase/google-cloud-sdk/completion.zsh.inc"
+# The gcloud-cli cask already links gcloud into /opt/homebrew/bin; only completion is needed.
+if [ -f "/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc" ]; then
+  source "/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc"
 fi
 
 git_sync_main() {
