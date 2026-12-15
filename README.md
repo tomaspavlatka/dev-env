@@ -175,15 +175,9 @@ mkdir -p ~/.config
 ## After `./dev-env --real` and `./dev-run --real`
 
 These are still manual — `dev-env` only deploys `env/.config/*` and
-`env/.claude/skills/*` plus `.zshrc`, `.p10k.zsh` and `.tmux.conf`.
+`env/.claude/skills/*` plus `.zshrc`, `.p10k.zsh`, `.tmux.conf` and the two
+files in `gitconfig/`.
 
-- **Git config** — copy it into place yourself:
-  ```bash
-  cp gitconfig/.gitconfig      ~/.gitconfig
-  cp gitconfig/.gitconfig-work ~/.gitconfig-work
-  ```
-  `~/.gitconfig` includes `~/.gitconfig-work` for `~/codebase/forto/`, so both
-  files are needed.
 - **GitHub CLI login** — run `gh auth login`. `.gitconfig`'s credential helper
   needs it, and `run/forto-cli.sh` skips itself until it is done (its tap is
   private), so re-run `./dev-run forto-cli --real` afterwards.

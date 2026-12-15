@@ -31,7 +31,11 @@ Personal macOS developer environment configuration (dotfiles + tool installers).
 ./dev-remember --from 2025-06-01 --to 2025-06-30 --real
 ```
 
-There are no build, test, or lint commands.
+There are no build or test commands. Lint the Bash with:
+
+```bash
+shellcheck dev-env dev-run dev-remove dev-detox dev-remember run/*.sh
+```
 
 ## Architecture
 
@@ -41,7 +45,8 @@ There are no build, test, or lint commands.
   - Exception: directories listed in `PRESERVE_DIRS` are overlaid instead of rm+copy, because the app writes its own state there that isn't tracked in the repo. Currently `karabiner` (Karabiner-Elements owns `automatic_backups/` and `assets/`). Stale files in a preserved directory are *not* cleaned up — remove them by hand.
   - Claude Code skills deploy from `env/.claude/skills/` to `~/.claude/skills/`. The copy is scoped one level down, at `skills/`, never at `~/.claude/` — the rm+copy would otherwise wipe settings, auth and per-project state that only live there.
   - `env/.claude/CLAUDE.md` is copied file-by-file to `~/.claude/CLAUDE.md` for the same reason — user-level memory, which Claude Code merges with each project's own `CLAUDE.md`.
-- `dev-run` — Discovers and runs all executable `run/*.sh` scripts. Supports grep filtering. Pass `--real` to execute.
+  - `gitconfig/.gitconfig` and `gitconfig/.gitconfig-forto` are copied to `~/`. `.gitconfig` includes `~/.gitconfig-forto` for repos under `~/codebase/forto/` (work identity and SSH key).
+- `dev-run` — Discovers and runs all executable `run/*.sh` scripts, in sorted name order. Supports grep filtering. Pass `--real` to execute. Each script gets `/dev/null` as stdin, because the loop reads the script list from stdin.
 - `dev-remove` — Inverse of `dev-run` for a single tool: uninstalls the Homebrew formula/cask (or global npm package) and deletes the matching `run/*.sh`, so `dev-run` won't reinstall it. Resolves the script by exact `run/<name>.sh` first, then by grepping `run/` (refuses if that matches more than one). Warns about config still tracked in `env/` but never deletes it. Pass `--real` to apply.
 - `dev-detox` — Weekly cleanup, unrelated to the other three. For each of `~/Desktop`, `~/Downloads` and `~/Documents` it collects the folder's contents into a dated staging folder (`desktop-<weekday>-YYYYMMDD/`, weekday from `LC_ALL=C date +%A`; `-2` suffix on same-day reruns) and trashes that one folder via Finder (`osascript` → `tell application "Finder" to delete`), so the Trash records the origin and Put Back restores the whole pile. Skips hidden files; honours the `KEEP=()` glob list at the top of the script. Pass `--real` to apply.
 - `dev-remember` — Also unrelated to the env scripts. Collects the "remember" sections out of the Obsidian journal (`~/codebase/personal/ptx-obsidian-wiki`, path hardcoded like `dev-env`'s) into one chronological page under `3 - areas/3.12 - memories/`, which you then export to PDF from Obsidian. Range defaults to everything; takes a year (`2026`), a month (`2026-09`), or `--from`/`--to`. Never overwrites — a second run writes `memories - 2026 (2).md`. Daily notes are only ever read. Pass `--real` to apply.
@@ -75,16 +80,17 @@ There are no build, test, or lint commands.
     `packageManager` with "the current global version of Yarn is 1.22.22". The script warns
     if `brew list --formula` shows yarn again.
 
+  - Exception: `oh-my-zsh.sh` uses no Homebrew. It runs the official Oh My Zsh installer with `KEEP_ZSHRC=yes RUNZSH=no CHSH=no` (so the live `~/.zshrc` from `dev-env` survives), or `$ZSH/tools/upgrade.sh` when it is already there, then clones or `git pull --ff-only`s Powerlevel10k and the three custom plugins `env/.zshrc` loads into `$ZSH_CUSTOM`. `dev-remove oh-my-zsh` will not work.
   - Exception: `forto-cli.sh` first runs `brew tap freight-hub/internal`, a private repo. Git fetches it through `gh auth git-credential` (set in `gitconfig/.gitconfig`), so the script guards on `command -v gh` and `gh auth status`, like `gh-extensions.sh`.
 
 ## Neovim Config Structure
 
 Entry point: `env/.config/nvim/init.lua` → `lua/tomaspavlatka/init.lua`
 
-- `set.lua` — Vim options (relative numbers, 2-space tabs default, 4-space for TypeScript, 120 col)
+- `set.lua` — Vim options (relative numbers, 2-space tabs default, 120 col). Per-project indent comes from `.editorconfig`, which Neovim reads natively
 - `remap.lua` — Key mappings (leader = Space)
-- `lsp.lua` — LSP keybinds using native `vim.lsp.enable()` (not nvim-lspconfig); servers: ts_ls, pyright
-- `plugins/` — One file per plugin (telescope, harpoon, oil, treesitter, mason, nvim-cmp, trouble, fugitive, cloak, colors, markdown-preview, octo)
+- `lsp.lua` — LSP keybinds using native `vim.lsp.enable()` (not nvim-lspconfig); servers: ts_ls, pyright, eslint (configured in `plugins/mason.lua`; eslint's settings are hand-written, modelled on nvim-lspconfig, and `experimental.useFlatConfig` must stay unset or ESLint 10 fails with "doesn't export a FlatESLint class")
+- `plugins/` — One file per plugin (telescope, harpoon, oil, treesitter, mason, blink, conform, trouble, fugitive, cloak, colors, markdown-preview, octo)
 
 ## Conventions
 
