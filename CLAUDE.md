@@ -10,7 +10,8 @@ Personal macOS developer environment configuration (dotfiles + tool installers).
 
 ```bash
 ./dev-env           # Dry run: shows what dotfiles would be deployed
-./dev-env --real    # Deploy dotfiles from env/ to ~/
+./dev-env --real    # Deploy dotfiles from env/ to ~/ (stops if live files were edited)
+./dev-env --real --force  # Deploy and overwrite live edits
 
 ./dev-run                      # Dry run: lists all install scripts
 ./dev-run --real               # Install/update all tools
@@ -42,6 +43,8 @@ shellcheck dev-env dev-run dev-remove dev-detox dev-remember run/*.sh
 **Five scripts, two directories:**
 
 - `dev-env` — Copies files from `env/` to their live locations (`~/.config/`, `~/.zshrc`, etc.). Does rm+copy, not merge: it copies to a `<target>.dev-env-new` staging path, then replaces the live file or directory, so a failed copy leaves the live config in place. Pass `--real` to apply. Finds the repo from its own location, so the checkout can live anywhere.
+  - Live-edit check: each `--real` run saves what it deployed to `~/.local/state/dev-env/` (`$XDG_STATE_HOME/dev-env`), mirroring the paths under `$HOME`. Before writing, every run compares the live files with that snapshot; any difference is a live edit, and `--real` stops with exit 1 and deploys nothing. Copy the edit into `env/`, or pass `--force` to overwrite it. The comparison is with the snapshot, not with `env/`, because a plain diff cannot tell a live edit from a repo change that is not deployed yet. The dry run also lists what differs from `env/` ("would change"). A target with no snapshot yet (first run) is not checked. For a preserved directory only the files from `env/` are compared, so the app's own files never count.
+  - Tools that write to deployed files trigger the check: `:Lazy update` rewrites `nvim/lazy-lock.json`, the Karabiner GUI rewrites `karabiner.json`, `p10k configure` rewrites `.p10k.zsh`.
   - Exception: directories listed in `PRESERVE_DIRS` are overlaid instead of rm+copy, because the app writes its own state there that isn't tracked in the repo. Currently `karabiner` (Karabiner-Elements owns `automatic_backups/` and `assets/`). Stale files in a preserved directory are *not* cleaned up — remove them by hand.
   - Claude Code skills deploy from `env/.claude/skills/` to `~/.claude/skills/`. The copy is scoped one level down, at `skills/`, never at `~/.claude/` — the rm+copy would otherwise wipe settings, auth and per-project state that only live there.
   - `env/.claude/CLAUDE.md` is copied file-by-file to `~/.claude/CLAUDE.md` for the same reason — user-level memory, which Claude Code merges with each project's own `CLAUDE.md`.

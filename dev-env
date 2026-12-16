@@ -1,17 +1,26 @@
 #!/usr/bin/env bash
 real_run="0"
+force="0"
 
 XDG_CONFIG_HOME=$HOME/.config
 DEV_ENV="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd)"
+
+# Copy of what the last --real run deployed, mirroring the paths under $HOME.
+# A live edit is a difference from this copy; a plain diff against env/ cannot
+# tell it apart from a repo change that is not deployed yet.
+SNAPSHOT="${XDG_STATE_HOME:-$HOME/.local/state}/dev-env"
 
 # Config directories that also hold live state we don't track. These get an
 # overlay copy instead of rm+copy, so files the app writes itself survive.
 # karabiner: Karabiner-Elements owns automatic_backups/ and assets/.
 PRESERVE_DIRS="karabiner"
 
-if [[ $1 == "--real" ]]; then
-    real_run="1"
-fi
+for arg in "$@"; do
+    case $arg in
+        --real) real_run="1" ;;
+        --force) force="1" ;;
+    esac
+done
 
 log() {
     if [[ $real_run == "1" ]]; then
@@ -32,49 +41,120 @@ is_preserved() {
 
 log "env: $DEV_ENV"
 
-update_files() {
-    log "copying over files from: $1"
-    pushd "$1" &> /dev/null || exit 1
-    (
-        find . -mindepth 1 -maxdepth 1 -type d | while IFS= read -r c; do
-            name=${c#./}
-            directory=${2%/}/$name
+# "check" looks for live edits without writing; "apply" deploys.
+phase="check"
+drift="0"
 
+snapshot_of() {
+    echo "$SNAPSHOT/${1#"$HOME"/}"
+}
+
+# Prints what differs between $1 and $2. A preserved directory compares only the
+# files in $1, because the app's own files next to them are never overwritten.
+differences() {
+    if [[ $3 == "1" ]]; then
+        (cd "$1" && find . -type f) | while IFS= read -r f; do
+            cmp -s "$1/$f" "$2/$f" || echo "${2%/}/${f#./}"
+        done
+    elif [[ -d $1 ]]; then
+        diff -rq "$1" "$2"
+    else
+        cmp -s "$1" "$2" || echo "$2"
+    fi
+}
+
+check_target() {
+    local src=$1 dest=$2 preserved=$3 snap changes
+
+    [[ -e $dest ]] || return 0
+
+    if [[ $real_run != "1" ]]; then
+        changes=$(differences "$src" "$dest" "$preserved")
+        if [[ -n $changes ]]; then
+            log "would change:"
+            while IFS= read -r l; do log "    $l"; done <<< "$changes"
+        fi
+    fi
+
+    snap=$(snapshot_of "$dest")
+    if [[ ! -e $snap ]]; then
+        log "no snapshot yet, cannot check for live edits: $dest"
+        return 0
+    fi
+
+    changes=$(differences "$snap" "$dest" "$preserved")
+    if [[ -n $changes ]]; then
+        drift="1"
+        echo "LIVE EDITS since the last deploy, --real overwrites them:"
+        while IFS= read -r l; do echo "    $l"; done <<< "$changes"
+    fi
+}
+
+save_snapshot() {
+    local snap
+    snap=$(snapshot_of "$2")
+    rm -rf "$snap"
+    mkdir -p "$(dirname "$snap")"
+    cp -R "$1" "$snap"
+}
+
+update_files() {
+    [[ $phase == "apply" ]] && log "copying over files from: $1"
+    pushd "$1" &> /dev/null || exit 1
+    # Process substitution, not a pipe: check_target sets $drift in this shell.
+    while IFS= read -r c; do
+        name=${c#./}
+        directory=${2%/}/$name
+
+        if [[ $phase == "check" ]]; then
             if is_preserved "$name"; then
-                log "    preserving live state, overlay only: $directory"
-                log "    copying env: cp $c $2"
-                if [[ $real_run == "1" ]]; then
-                    cp -R "$c" "$2"
-                fi
+                check_target "$1/$name" "$directory" "1"
+            else
+                check_target "$1/$name" "$directory" "0"
+            fi
+            continue
+        fi
+
+        if is_preserved "$name"; then
+            log "    preserving live state, overlay only: $directory"
+            log "    copying env: cp $c $2"
+            if [[ $real_run == "1" ]] && cp -R "$c" "$2"; then
+                save_snapshot "$1/$name" "$directory"
+            fi
+            continue
+        fi
+
+        # Copy to a staging path first, so a failed cp leaves the live config in place.
+        staging="$directory.dev-env-new"
+        log "    copying env: cp $c $staging"
+        log "    replacing: $directory"
+        if [[ $real_run == "1" ]]; then
+            rm -rf "$staging"
+            if ! cp -R "$c" "$staging"; then
+                echo "copy failed, left $directory unchanged"
+                rm -rf "$staging"
                 continue
             fi
-
-            # Copy to a staging path first, so a failed cp leaves the live config in place.
-            staging="$directory.dev-env-new"
-            log "    copying env: cp $c $staging"
-            log "    replacing: $directory"
-            if [[ $real_run == "1" ]]; then
-                rm -rf "$staging"
-                if ! cp -R "$c" "$staging"; then
-                    echo "copy failed, left $directory unchanged"
-                    rm -rf "$staging"
-                    continue
-                fi
-                rm -rf "$directory"
-                mv "$staging" "$directory"
-            fi
-        done
-
-    )
+            rm -rf "$directory"
+            mv "$staging" "$directory"
+            save_snapshot "$1/$name" "$directory"
+        fi
+    done < <(find . -mindepth 1 -maxdepth 1 -type d)
     popd &> /dev/null || exit 1
 }
 
 copy() {
+    if [[ $phase == "check" ]]; then
+        check_target "$1" "$2" "0"
+        return
+    fi
+
     log "copying: $1 to $2"
     if [[ $real_run == "1" ]]; then
         # Staging copy + mv, so a failed cp leaves the live file in place.
         if cp "$1" "$2.dev-env-new"; then
             mv -f "$2.dev-env-new" "$2"
+            save_snapshot "$1" "$2"
         else
             echo "copy failed, left $2 unchanged"
             rm -f "$2.dev-env-new"
@@ -82,24 +162,41 @@ copy() {
     fi
 }
 
-update_files "$DEV_ENV/env/.config" "$XDG_CONFIG_HOME"
+deploy() {
+    update_files "$DEV_ENV/env/.config" "$XDG_CONFIG_HOME"
 
-# Claude Code skills. Scoped to ~/.claude/skills, not ~/.claude, so the rm+copy
-# in update_files never touches settings, auth or project state living alongside.
-if [[ $real_run == "1" ]]; then
-    mkdir -p "$HOME/.claude/skills"
+    # Claude Code skills. Scoped to ~/.claude/skills, not ~/.claude, so the rm+copy
+    # in update_files never touches settings, auth or project state living alongside.
+    if [[ $phase == "apply" && $real_run == "1" ]]; then
+        mkdir -p "$HOME/.claude/skills"
+    fi
+    if [[ -d $HOME/.claude/skills || $phase == "apply" ]]; then
+        update_files "$DEV_ENV/env/.claude/skills" "$HOME/.claude/skills"
+    fi
+
+    # User-level memory, merged with each project's own CLAUDE.md by Claude Code.
+    copy "$DEV_ENV/env/.claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+
+    # Get those config files into ~/
+    copy "$DEV_ENV/env/.zshenv" "$HOME/.zshenv"
+    copy "$DEV_ENV/env/.zshrc" "$HOME/.zshrc"
+    copy "$DEV_ENV/env/.p10k.zsh" "$HOME/.p10k.zsh"
+    copy "$DEV_ENV/env/.tmux.conf" "$HOME/.tmux.conf"
+
+    # Git config. ~/.gitconfig includes ~/.gitconfig-forto for repos under ~/codebase/forto/.
+    copy "$DEV_ENV/gitconfig/.gitconfig" "$HOME/.gitconfig"
+    copy "$DEV_ENV/gitconfig/.gitconfig-forto" "$HOME/.gitconfig-forto"
+}
+
+deploy
+
+if [[ $drift == "1" && $force != "1" ]]; then
+    if [[ $real_run == "1" ]]; then
+        echo "Stopped, nothing deployed. Copy the live edits into the repo, or pass --force to overwrite them."
+        exit 1
+    fi
+    log "--real would stop here. Copy the live edits into the repo, or pass --force to overwrite them."
 fi
-update_files "$DEV_ENV/env/.claude/skills" "$HOME/.claude/skills"
 
-# User-level memory, merged with each project's own CLAUDE.md by Claude Code.
-copy "$DEV_ENV/env/.claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
-
-# Get those config files into ~/
-copy "$DEV_ENV/env/.zshenv" "$HOME/.zshenv"
-copy "$DEV_ENV/env/.zshrc" "$HOME/.zshrc"
-copy "$DEV_ENV/env/.p10k.zsh" "$HOME/.p10k.zsh"
-copy "$DEV_ENV/env/.tmux.conf" "$HOME/.tmux.conf"
-
-# Git config. ~/.gitconfig includes ~/.gitconfig-forto for repos under ~/codebase/forto/.
-copy "$DEV_ENV/gitconfig/.gitconfig" "$HOME/.gitconfig"
-copy "$DEV_ENV/gitconfig/.gitconfig-forto" "$HOME/.gitconfig-forto"
+phase="apply"
+deploy
