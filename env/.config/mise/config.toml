@@ -1,0 +1,25 @@
+# Global mise config, deployed by dev-env to ~/.config/mise/config.toml with rm+copy -
+# so `mise use -g` changes are lost on the next deploy. Edit this file instead.
+
+[settings]
+# Off by default since mise 2025.10. Projects pin node with .nvmrc, not mise.toml.
+idiomatic_version_file_enable_tools = ["node"]
+
+[tools]
+node = "24"
+terraform = "latest"
+
+# The npm: tools below live outside any node version, so they stay on PATH
+# whatever node a project's .nvmrc selects.
+
+# Ships the yarn/pnpm shims that honour a project's "packageManager" pin. Node 25+
+# no longer bundles corepack, so it cannot come from node itself.
+"npm:corepack" = "latest"
+
+# Language servers for Neovim (lua/tomaspavlatka/lsp.lua).
+# typescript stays on 6.x: 7.x is the Go rewrite and no longer ships
+# lib/tsserver.js, which typescript-language-server needs to start.
+"npm:typescript" = "6"
+"npm:typescript-language-server" = "latest"
+"npm:pyright" = "latest"
+"npm:vscode-langservers-extracted" = "latest"

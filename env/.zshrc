@@ -13,7 +13,7 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search kubectl)
 source $ZSH/oh-my-zsh.sh
 
-# 4. Tool Initializations (FZF, Zoxide, NVM)
+# 4. Tool Initializations (FZF, Zoxide, mise)
 # This enables fzf for Ctrl+R (History) and Ctrl+T (Files)
 source <(fzf --zsh)
 
@@ -23,10 +23,8 @@ export FZF_CTRL_R_OPTS="--height 40% --layout=reverse --border --inline-info"
 # Zoxide (Smart cd)
 eval "$(zoxide init zsh)"
 
-# NVM (Node Version Manager)
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+# mise (node, terraform and global npm tools; switches node per .nvmrc on cd)
+eval "$(mise activate zsh)"
 
 # 5. External Tool Integrations (Google Cloud SDK)
 # The gcloud-cli cask already links gcloud into /opt/homebrew/bin; only completion is needed.

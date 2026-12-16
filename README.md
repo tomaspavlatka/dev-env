@@ -188,8 +188,8 @@ files in `gitconfig/`.
   ```
 - **Neovim first launch** — opening `nvim` clones lazy.nvim and builds plugins
   (needs network + git). markdown-preview runs `yarn install` at build time, and
-  the only yarn on this machine is corepack's shim inside an nvm node — so
-  `nvm install --lts` and `./dev-run corepack --real` have to come first.
+  the only yarn on this machine is corepack's shim from mise — so
+  `./dev-run mise --real` has to come first.
 - **macOS privacy approvals** — Karabiner-Elements needs Input Monitoring and
   its driver extension approved; MonitorControl needs Accessibility.
 

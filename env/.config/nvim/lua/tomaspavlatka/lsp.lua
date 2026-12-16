@@ -39,6 +39,28 @@ vim.lsp.config("pyright", {
 vim.lsp.config("ts_ls", {
   cmd = { "typescript-language-server", "--stdio" },
   filetypes = { "javascript", "typescript", "typescriptreact" },
+  -- Without a root the server cannot find the project's node_modules/typescript.
+  root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
+  -- mise installs npm:typescript apart from the server, so the server cannot find it
+  -- by itself. Point it there only when the project has no typescript of its own.
+  before_init = function(params, config)
+    -- Upward, because monorepos hoist typescript above the package root.
+    local dir = config.root_dir
+    while dir do
+      if vim.uv.fs_stat(dir .. "/node_modules/typescript") then return end
+      local parent = vim.fs.dirname(dir)
+      dir = parent ~= dir and parent or nil
+    end
+    local ts_dir = vim.trim(vim.fn.system({ "mise", "where", "npm:typescript" }))
+    if vim.v.shell_error ~= 0 then return end
+    local tsserver = vim.fs.find("tsserver.js", { path = ts_dir, type = "file" })[1]
+    -- params, not config.init_options: the initialize request is already built here.
+    if tsserver then
+      params.initializationOptions = vim.tbl_deep_extend("force", params.initializationOptions or {}, {
+        tsserver = { path = tsserver },
+      })
+    end
+  end,
 })
 
 -- vscode-eslint-language-server expects the settings and handlers the VS Code
