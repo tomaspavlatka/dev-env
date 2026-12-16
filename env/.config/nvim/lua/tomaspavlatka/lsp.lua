@@ -54,10 +54,10 @@ local function uses_typescript7(root)
   return ts ~= nil and vim.uv.fs_stat(ts .. "/lib/tsserver.js") == nil
 end
 
--- 3. Configure TypeScript (ts_ls) using the new API
+-- Configure TypeScript (ts_ls) using the new API
 vim.lsp.config("ts_ls", {
   cmd = { "typescript-language-server", "--stdio" },
-  filetypes = { "javascript", "typescript", "typescriptreact" },
+  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   -- Without a root the server cannot find the project's node_modules/typescript.
   root_dir = function(bufnr, on_dir)
     local root = vim.fs.root(bufnr, ts_root_markers)
@@ -85,7 +85,7 @@ vim.lsp.config("tsgo", {
     local tsc = project_typescript(config.root_dir) .. "/bin/tsc"
     return vim.lsp.rpc.start({ tsc, "--lsp", "--stdio" }, dispatchers, { cwd = config.root_dir })
   end,
-  filetypes = { "javascript", "typescript", "typescriptreact" },
+  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   root_dir = function(bufnr, on_dir)
     local root = vim.fs.root(bufnr, ts_root_markers)
     if root and uses_typescript7(root) then on_dir(root) end
@@ -150,7 +150,7 @@ vim.lsp.config("eslint", {
   },
 })
 
--- 4. Enable the servers globally
+-- Enable the servers globally
 vim.lsp.enable("pyright")
 vim.lsp.enable("ts_ls")
 vim.lsp.enable("tsgo")
