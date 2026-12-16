@@ -35,22 +35,38 @@ vim.lsp.config("pyright", {
   end,
 })
 
+local ts_root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" }
+
+-- Upward, because monorepos hoist typescript above the package root.
+local function project_typescript(dir)
+  while dir do
+    local ts = dir .. "/node_modules/typescript"
+    if vim.uv.fs_stat(ts) then return ts end
+    local parent = vim.fs.dirname(dir)
+    dir = parent ~= dir and parent or nil
+  end
+end
+
+-- typescript 7.x (the Go rewrite) ships no lib/tsserver.js, which ts_ls needs; its own
+-- tsc serves LSP instead. ts_ls and tsgo each start only on their side of this check.
+local function uses_typescript7(root)
+  local ts = project_typescript(root)
+  return ts ~= nil and vim.uv.fs_stat(ts .. "/lib/tsserver.js") == nil
+end
+
 -- 3. Configure TypeScript (ts_ls) using the new API
 vim.lsp.config("ts_ls", {
   cmd = { "typescript-language-server", "--stdio" },
   filetypes = { "javascript", "typescript", "typescriptreact" },
   -- Without a root the server cannot find the project's node_modules/typescript.
-  root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
+  root_dir = function(bufnr, on_dir)
+    local root = vim.fs.root(bufnr, ts_root_markers)
+    if not uses_typescript7(root) then on_dir(root) end
+  end,
   -- mise installs npm:typescript apart from the server, so the server cannot find it
   -- by itself. Point it there only when the project has no typescript of its own.
   before_init = function(params, config)
-    -- Upward, because monorepos hoist typescript above the package root.
-    local dir = config.root_dir
-    while dir do
-      if vim.uv.fs_stat(dir .. "/node_modules/typescript") then return end
-      local parent = vim.fs.dirname(dir)
-      dir = parent ~= dir and parent or nil
-    end
+    if project_typescript(config.root_dir) then return end
     local ts_dir = vim.trim(vim.fn.system({ "mise", "where", "npm:typescript" }))
     if vim.v.shell_error ~= 0 then return end
     local tsserver = vim.fs.find("tsserver.js", { path = ts_dir, type = "file" })[1]
@@ -60,6 +76,19 @@ vim.lsp.config("ts_ls", {
         tsserver = { path = tsserver },
       })
     end
+  end,
+})
+
+vim.lsp.config("tsgo", {
+  -- The project's own tsc, so the server matches the project's typescript version.
+  cmd = function(dispatchers, config)
+    local tsc = project_typescript(config.root_dir) .. "/bin/tsc"
+    return vim.lsp.rpc.start({ tsc, "--lsp", "--stdio" }, dispatchers, { cwd = config.root_dir })
+  end,
+  filetypes = { "javascript", "typescript", "typescriptreact" },
+  root_dir = function(bufnr, on_dir)
+    local root = vim.fs.root(bufnr, ts_root_markers)
+    if root and uses_typescript7(root) then on_dir(root) end
   end,
 })
 
@@ -124,4 +153,5 @@ vim.lsp.config("eslint", {
 -- 4. Enable the servers globally
 vim.lsp.enable("pyright")
 vim.lsp.enable("ts_ls")
+vim.lsp.enable("tsgo")
 vim.lsp.enable("eslint")
