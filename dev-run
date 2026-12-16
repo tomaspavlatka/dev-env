@@ -25,6 +25,26 @@ log() {
 
 log "RUN: grep: $grep -- script_dir: $script_dir"
 
+# Homebrew packages first, so the scripts below find gh, claude and jq on a new machine.
+# With a filter, only the matching Brewfile lines go to brew bundle via stdin.
+brewfile="$script_dir/Brewfile"
+if [[ -z $grep ]]; then
+  entries=$(grep -E '^(brew|cask|tap) ' "$brewfile")
+else
+  entries=$(grep -E '^(brew|cask|tap) ' "$brewfile" | grep -- "$grep")
+fi
+
+if [[ -n $entries ]]; then
+  log "brew bundle: $(echo "$entries" | grep -c .) entries from $brewfile"
+  if [[ $real_run == "1" ]]; then
+    echo "$entries" | brew bundle install --file=-
+  else
+    echo "$entries" | brew bundle check --no-upgrade --verbose --file=- 2>&1 | sed 's/^/[DRY_RUN]:     /'
+  fi
+else
+  log "brew bundle: no Brewfile entries match \"$grep\""
+fi
+
 # sort: find returns directory order, which differs between machines.
 find "$script_dir/run" -mindepth 1 -maxdepth 1 -perm +111 | sort | while IFS= read -r s; do
   if basename "$s" | grep -vq "$grep"; then

@@ -120,12 +120,12 @@ treesitter (`:TSUpdate` compiles parsers).
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-Every script in `run/` calls `brew` without checking that it exists.
+`dev-run` calls `brew bundle` without checking that `brew` exists.
 
-### 3. SSH keys + clone to the exact path
+### 3. SSH keys + clone
 
-`dev-env` hardcodes `DEV_ENV=$HOME/codebase/personal/dev-env`, so the repo has
-to live there.
+`dev-env` and `dev-run` find the repo from their own location, so any path
+works. The commands below use the usual one.
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_personal
@@ -170,7 +170,7 @@ then set it as the iTerm2 profile font and import the Nord theme linked above.
 mkdir -p ~/.config
 ```
 
-`dev-env` does `cp -r ./nvim $XDG_CONFIG_HOME` with no `mkdir` first.
+`dev-env` copies into `$XDG_CONFIG_HOME` with no `mkdir` first.
 
 ## After `./dev-env --real` and `./dev-run --real`
 

@@ -2,13 +2,10 @@
 
 # mise - tool version manager. Installs node, terraform and the global npm tools
 # (corepack, language servers) declared in env/.config/mise/config.toml, and
-# switches node per project from its .nvmrc.
-if brew list --formula | grep -q "^mise$"; then
-  echo "mise is already installed. Attempting to update..."
-  brew upgrade mise
-else
-  echo "mise is not installed. Installing..."
-  brew install mise
+# switches node per project from its .nvmrc. mise itself comes from the Brewfile.
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise is not installed (brew bundle failed?). Skipping."
+  exit 0
 fi
 
 # Read the config from the repo, so this works before dev-env has deployed it.

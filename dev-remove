@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 
 # Removes a tool installed by dev-run: uninstalls the Homebrew formula/cask
-# (or npm global) AND deletes its run/*.sh so ./dev-run won't reinstall it.
+# (or npm global) AND deletes its Brewfile entry and run/*.sh so ./dev-run won't
+# reinstall it.
 #
 #   ./dev-remove nushell                 # dry run, shows what would happen
-#   ./dev-remove nushell --real          # actually uninstall + delete the script
-#   ./dev-remove nushell --real --keep-script   # uninstall only, leave run/ alone
+#   ./dev-remove nushell --real          # actually uninstall + delete entry and script
+#   ./dev-remove nushell --real --keep-script   # uninstall only, leave Brewfile and run/ alone
 
 script_dir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd)"
 
@@ -49,11 +50,13 @@ log "removing: $pkg"
 
 removed_something="0"
 
-if brew list --formula 2>/dev/null | grep -qx "$pkg"; then
+# `brew list --formula <name>` resolves aliases (gsed -> gnu-sed); grepping the
+# plain list does not.
+if brew list --formula "$pkg" &> /dev/null; then
     log "  found Homebrew formula: $pkg"
     run brew uninstall "$pkg"
     removed_something="1"
-elif brew list --cask 2>/dev/null | grep -qx "$pkg"; then
+elif brew list --cask "$pkg" &> /dev/null; then
     log "  found Homebrew cask: $pkg"
     run brew uninstall --cask "$pkg"
     removed_something="1"
@@ -65,14 +68,45 @@ else
     log "  not installed via brew or npm (nothing to uninstall)"
 fi
 
+# --- delete the Brewfile entry so dev-run won't bring it back --------------
+
+brewfile="$script_dir/Brewfile"
+in_brewfile="0"
+if grep -E '^(brew|cask) "' "$brewfile" | grep -qF "\"$pkg\""; then
+    in_brewfile="1"
+    if [[ $keep_script == "1" ]]; then
+        log "  keeping (--keep-script): Brewfile entry for $pkg"
+    else
+        log "  deleting Brewfile entry, with the comment above it: $pkg"
+        if [[ $real_run == "1" ]]; then
+            # Buffers comment lines and drops them with the entry they sit on;
+            # also drops the blank line after it. index(), not a regex, so a
+            # name like "c++" matches literally.
+            tmp=$(mktemp)
+            awk -v pkg="$pkg" '
+                /^#/ { buf = buf $0 "\n"; next }
+                index($0, "brew \"" pkg "\"") == 1 || index($0, "cask \"" pkg "\"") == 1 {
+                    buf = ""; skip_blank = 1; next
+                }
+                skip_blank && $0 == "" { skip_blank = 0; next }
+                { skip_blank = 0; printf "%s", buf; buf = ""; print }
+                END { printf "%s", buf }
+            ' "$brewfile" > "$tmp" && mv "$tmp" "$brewfile"
+        fi
+        removed_something="1"
+    fi
+fi
+
 # --- delete the install script so dev-run won't bring it back --------------
 
 # run/*.sh are named after the package they install, so the exact match
 # normally hits. The grep is a fallback for anything that drifts from that.
+# A Brewfile package has no script unless it is named after it, and the grep
+# would hit scripts that only mention it ("zsh" -> oh-my-zsh.sh).
 scripts=""
 if [[ -f "$script_dir/run/$pkg.sh" ]]; then
     scripts="$script_dir/run/$pkg.sh"
-else
+elif [[ $in_brewfile == "0" ]]; then
     scripts=$(grep -rl -- "$pkg" "$script_dir/run" 2>/dev/null)
 
     # A loose name like "mongo" matches several scripts. Don't guess which one.
