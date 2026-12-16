@@ -2,7 +2,7 @@
 real_run="0"
 
 XDG_CONFIG_HOME=$HOME/.config
-DEV_ENV=$HOME/codebase/personal/dev-env
+DEV_ENV="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd)"
 
 # Config directories that also hold live state we don't track. These get an
 # overlay copy instead of rm+copy, so files the app writes itself survive.
@@ -42,17 +42,26 @@ update_files() {
 
             if is_preserved "$name"; then
                 log "    preserving live state, overlay only: $directory"
-            else
-                log "    removing: rm -rf $directory"
-
+                log "    copying env: cp $c $2"
                 if [[ $real_run == "1" ]]; then
-                    rm -rf "$directory"
+                    cp -R "$c" "$2"
                 fi
+                continue
             fi
 
-            log "    copying env: cp $c $2"
+            # Copy to a staging path first, so a failed cp leaves the live config in place.
+            staging="$directory.dev-env-new"
+            log "    copying env: cp $c $staging"
+            log "    replacing: $directory"
             if [[ $real_run == "1" ]]; then
-                cp -R "$c" "$2"
+                rm -rf "$staging"
+                if ! cp -R "$c" "$staging"; then
+                    echo "copy failed, left $directory unchanged"
+                    rm -rf "$staging"
+                    continue
+                fi
+                rm -rf "$directory"
+                mv "$staging" "$directory"
             fi
         done
 
@@ -61,13 +70,15 @@ update_files() {
 }
 
 copy() {
-    log "removing: $2"
-    if [[ $real_run == "1" ]]; then
-        rm -f "$2"
-    fi
     log "copying: $1 to $2"
     if [[ $real_run == "1" ]]; then
-        cp "$1" "$2"
+        # Staging copy + mv, so a failed cp leaves the live file in place.
+        if cp "$1" "$2.dev-env-new"; then
+            mv -f "$2.dev-env-new" "$2"
+        else
+            echo "copy failed, left $2 unchanged"
+            rm -f "$2.dev-env-new"
+        fi
     fi
 }
 
