@@ -141,30 +141,13 @@ chmod +x ~/codebase/personal/dev-env/dev-env ~/codebase/personal/dev-env/dev-run
 
 `dev-run` only picks up scripts with the executable bit (`find -perm +111`).
 
-### 4. Oh My Zsh + theme + plugins
-
-`.zshrc` sources `$ZSH/oh-my-zsh.sh` and names four things that nothing in this
-repo installs. Without them the shell is broken after `./dev-env --real`.
-
-```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-ZSH_CUSTOM=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git          $ZSH_CUSTOM/themes/powerlevel10k
-git clone https://github.com/zsh-users/zsh-autosuggestions.git            $ZSH_CUSTOM/plugins/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git        $ZSH_CUSTOM/plugins/zsh-syntax-highlighting
-git clone https://github.com/zsh-users/zsh-history-substring-search.git   $ZSH_CUSTOM/plugins/zsh-history-substring-search
-```
-
-The `git` and `kubectl` plugins ship with Oh My Zsh — no action needed.
-
-### 5. A Nerd Font
+### 4. A Nerd Font
 
 Powerlevel10k needs one (`.p10k.zsh` was generated with the `nerdfont-v3`
 wizard option). Currently installed: **FiraMono Nerd Font**. Install the font,
 then set it as the iTerm2 profile font and import the Nord theme linked above.
 
-### 6. `~/.config` must exist
+### 5. `~/.config` must exist
 
 ```bash
 mkdir -p ~/.config
@@ -173,6 +156,10 @@ mkdir -p ~/.config
 `dev-env` copies into `$XDG_CONFIG_HOME` with no `mkdir` first.
 
 ## After `./dev-env --real` and `./dev-run --real`
+
+Run both before you open a new shell. `.zshrc` sources `$ZSH/oh-my-zsh.sh`, and
+`run/oh-my-zsh.sh` installs Oh My Zsh, the Powerlevel10k theme and the three
+custom plugins only when `dev-run` runs.
 
 These are still manual — `dev-env` only deploys `env/.config/*` and
 `env/.claude/skills/*` plus `.zshrc`, `.p10k.zsh`, `.tmux.conf` and the two
