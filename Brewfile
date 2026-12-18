@@ -83,6 +83,9 @@ brew "watch"
 # yamllint - linter for YAML files (CircleCI configs, orbs, Helm values).
 brew "yamllint"
 
+# yt-dlp - downloads videos, captions and metadata from YouTube and other sites.
+brew "yt-dlp"
+
 # zoxide - smarter cd; jumps to frequently used directories by fuzzy name.
 brew "zoxide"
 
