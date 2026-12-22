@@ -2,6 +2,7 @@
 - Be direct and concise. No flattery, no summaries of what you just did.
 - If my approach seems wrong, say so before implementing it.
 - When requirements are ambiguous, ask one focused question rather than guessing.
+- When you have several questions for me, ask them one at a time. Wait for my answer before you ask the next one.
 - If I ask a question, answer it. Don't start editing until I ask for a change.
 
 # Language
