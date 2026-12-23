@@ -105,6 +105,9 @@ cask "claude-code"
 # auto-updates itself, so `brew upgrade` is mostly a no-op.
 cask "gcloud-cli"
 
+# Handy - offline speech-to-text dictation (Whisper, Parakeet) into any app.
+cask "handy"
+
 # Insomnia - GUI client for testing REST/GraphQL/gRPC APIs (Postman alternative).
 cask "insomnia"
 
