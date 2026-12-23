@@ -4,7 +4,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Caps Lock: tap = Escape, hold = hyper layer (Karabiner variable, no modifiers sent to apps) | Hyper+hjkl = arrows, Hyper+e = word right, Hyper+w = control+w (nvim window prefix), Hyper+q = control+q (nvim quickfix), Hyper+b = tmux prefix, Hyper+c = control+c, Hyper+r = control+r (shell history search), Hyper+t = control+t (fzf file search),Hyper+o/i = control+o/control+i (nvim jumplist back/forward), Hyper+d/u = control+d/control+u (page down/up), Hyper+a then o/s/m/t = apps (opera/slack/mail/iterm)",
+                        "description": "Caps Lock: tap = Escape, hold = hyper layer (Karabiner variable, no modifiers sent to apps) | Hyper+hjkl = arrows, Hyper+e = word right, Hyper+w = control+w (nvim window prefix), Hyper+q = control+q (nvim quickfix), Hyper+b = tmux prefix, Hyper+c = control+c, Hyper+r = control+r (shell history search), Hyper+t = control+t (fzf file search), Hyper+v = option+space (Handy dictation), Hyper+o/i = control+o/control+i (nvim jumplist back/forward), Hyper+d/u = control+d/control+u (page down/up), Hyper+a then o/s/m/t = apps (opera/slack/mail/iterm)",
                         "manipulators": [
                             {
                                 "from": { "key_code": "caps_lock", "modifiers": { "optional": ["any"] } },
@@ -82,6 +82,12 @@
                                 "conditions": [{ "name": "hyper", "type": "variable_if", "value": 1 }],
                                 "from": { "key_code": "t", "modifiers": { "optional": ["any"] } },
                                 "to": [{ "key_code": "t", "modifiers": ["left_control"] }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [{ "name": "hyper", "type": "variable_if", "value": 1 }],
+                                "from": { "key_code": "v", "modifiers": { "optional": ["any"] } },
+                                "to": [{ "key_code": "spacebar", "modifiers": ["left_option"] }],
                                 "type": "basic"
                             },
                             {
