@@ -26,7 +26,7 @@ typescript-lsp@claude-plugins-official
 # the latest main of the repo, which can add hooks or MCP servers that run code.
 # Review the diff, then update by hand: `claude plugin marketplace update <name>`
 # and `claude plugin update <plugin>`.
-PINNED="mattpocock mattpocock-skills@mattpocock"
+PINNED="mattpocock mattpocock-skills@mattpocock typescript-lsp@claude-plugins-official"
 
 is_pinned() {
   case " $PINNED " in
