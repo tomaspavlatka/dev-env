@@ -15,7 +15,7 @@ One keyboard tool per place, so they do not overlap.
 | Browser links | Linkinize (browser extension, not installed by this repo) |
 | Slack | `Cmd+K` |
 | Main apps | `Hyper+a`, then `o`/`s`/`m`/`t` (Opera, Slack, Mail, iTerm) |
-| Clipboard history | Maccy, `Cmd+Shift+C` |
+| Clipboard history | Maccy, `Cmd+Shift+V` |
 | Terminal | fzf (`Hyper+r` history, `Hyper+t` files), zoxide |
 | Other apps, files, calculator, system commands | Alfred, `Cmd+Space`; press `Space` again to search files |
 
