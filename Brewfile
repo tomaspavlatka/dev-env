@@ -94,6 +94,9 @@ brew "zsh"
 
 # --- casks
 
+# Alfred - launcher on Cmd+Space: apps, files and custom web searches.
+cask "alfred"
+
 # Claude Code - Anthropic's AI coding agent for the terminal.
 cask "claude-code"
 
