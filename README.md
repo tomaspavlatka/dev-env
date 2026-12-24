@@ -6,6 +6,19 @@
 
 Inspired by https://github.com/bcampolo/nvim-starter-kit/tree/java
 
+## Launchers
+
+One keyboard tool per place, so they do not overlap.
+
+| Where | Tool |
+|---|---|
+| Browser links | Linkinize (browser extension, not installed by this repo) |
+| Slack | `Cmd+K` |
+| Main apps | `Hyper+a`, then `o`/`s`/`m`/`t` (Opera, Slack, Mail, iTerm) |
+| Clipboard history | Maccy, `Cmd+Shift+C` |
+| Terminal | fzf (`Hyper+r` history, `Hyper+t` files), zoxide |
+| Other apps, files, calculator, system commands | Alfred, `Cmd+Space`; press `Space` again to search files |
+
 ## iTerm2 key settings
 
 These are GUI-only settings — nothing in this repo deploys them, and a fresh
